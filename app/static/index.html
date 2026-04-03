@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Image Generator</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <!-- Top Bar -->
+    <header id="top-bar">
+        <div class="top-bar-left">
+            <h1 class="logo">Email Image Generator</h1>
+        </div>
+        <div class="top-bar-center">
+            <label class="client-label">CLIENT</label>
+            <select id="client-select"></select>
+            <button id="btn-rename-client" class="btn btn-sm">Rename</button>
+            <button id="btn-delete-client" class="btn btn-sm btn-danger">Delete</button>
+            <button id="btn-new-client" class="btn btn-sm btn-primary">New Client</button>
+        </div>
+        <div class="top-bar-right">
+            <nav class="tab-nav">
+                <button class="tab-btn active" data-tab="generate">Generate</button>
+                <button class="tab-btn" data-tab="templates">Templates</button>
+                <button class="tab-btn" data-tab="brand-setup">Brands</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content">
+
+        <!-- GENERATE TAB -->
+        <section id="tab-generate" class="tab-content active">
+            <div class="generate-layout">
+                <!-- Left Sidebar: Generation Form -->
+                <aside id="generate-sidebar">
+                    <div class="sidebar-header">
+                        <h2>Generate Images</h2>
+                    </div>
+
+                    <div class="sidebar-info">
+                        <p class="info-text">Select reference images and a product, write your prompt, and generate one image per reference.</p>
+                    </div>
+
+                    <!-- Step 1: Reference Images (multi-select) -->
+                    <div class="step-section">
+                        <div class="step-header">
+                            <span class="step-number">1.</span>
+                            <span class="step-title">Reference Images</span>
+                            <span id="ref-count-badge" class="count-badge hidden">0 selected</span>
+                        </div>
+                        <div class="step-body">
+                            <div id="reference-grid" class="ref-select-grid">
+                                <p class="empty-hint">No templates uploaded yet.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Product Image -->
+                    <div class="step-section">
+                        <div class="step-header">
+                            <span class="step-number">2.</span>
+                            <span class="step-title">Product Image</span>
+                        </div>
+                        <div class="step-body">
+                            <div class="input-group">
+                                <select id="select-product">
+                                    <option value="">Select a product image...</option>
+                                </select>
+                            </div>
+                            <div id="product-preview" class="image-preview hidden"></div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Prompt -->
+                    <div class="step-section">
+                        <div class="step-header">
+                            <span class="step-number">3.</span>
+                            <span class="step-title">Prompt</span>
+                        </div>
+                        <div class="step-body">
+                            <div class="input-group">
+                                <label>Prompt</label>
+                                <textarea id="input-prompt" rows="4" placeholder="Describe what you want...">Replace the product with the brand's product. The person should look like they are genuinely using the product naturally — not just holding it up for display. Keep the exact same pose, lighting, background, and action.</textarea>
+                            </div>
+                            <div id="total-count" class="total-count hidden"></div>
+                        </div>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <button id="btn-generate" class="btn btn-success btn-block" disabled>Generate Images</button>
+
+                    <!-- Progress -->
+                    <div id="generation-progress" class="generation-progress hidden">
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                        <p id="progress-text">Generating...</p>
+                    </div>
+                </aside>
+
+                <!-- Right: Results Workspace -->
+                <div id="results-workspace">
+                    <div class="workspace-header">
+                        <div>
+                            <h2>Results</h2>
+                            <p id="workspace-subtitle" class="subtitle">Generate images to see results here.</p>
+                        </div>
+                    </div>
+
+                    <!-- Current Results Grid -->
+                    <div id="results-grid" class="results-grid"></div>
+
+                    <!-- History -->
+                    <div id="history-section" class="history-section hidden">
+                        <h3 class="history-title">History</h3>
+                        <div id="history-list" class="history-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TEMPLATES TAB -->
+        <section id="tab-templates" class="tab-content">
+            <div class="templates-page">
+                <div class="page-header">
+                    <h2>Reference Templates</h2>
+                    <p class="subtitle">Upload reference images (lifestyle shots, competitor ads, etc.) to use during generation.</p>
+                    <label class="btn btn-primary upload-btn">
+                        Upload Templates
+                        <input type="file" id="upload-template-input" accept="image/*,.avif" multiple hidden>
+                    </label>
+                </div>
+                <div id="templates-grid" class="templates-grid"></div>
+            </div>
+        </section>
+
+        <!-- BRAND SETUP TAB -->
+        <section id="tab-brand-setup" class="tab-content">
+            <div class="brand-setup-page">
+                <div class="brand-setup-columns">
+                    <!-- Left: Brand Kit -->
+                    <div class="brand-kit-section">
+                        <h2>Brand Kit</h2>
+                        <div class="input-group">
+                            <label>Brand Name</label>
+                            <input type="text" id="brand-name" placeholder="Enter brand name">
+                        </div>
+                        <div class="input-group">
+                            <label>Brand Description</label>
+                            <textarea id="brand-description" rows="3" placeholder="Brief brand description..."></textarea>
+                        </div>
+                        <div class="logo-upload-section">
+                            <label class="btn btn-outline upload-btn">
+                                Upload Logo
+                                <input type="file" id="upload-logo" accept="image/*,.avif" hidden>
+                            </label>
+                            <div id="logo-preview" class="logo-preview"></div>
+                        </div>
+                        <div class="button-row">
+                            <button id="btn-save-brand" class="btn btn-primary">Save Brand Kit</button>
+                            <button id="btn-reset-brand" class="btn btn-danger">Reset Brand</button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Product Assets -->
+                    <div class="product-assets-section">
+                        <h2>Product Assets</h2>
+                        <p class="subtitle">Upload product images that will be swapped into reference scenes.</p>
+                        <label class="btn btn-primary upload-btn">
+                            Upload Product Images
+                            <input type="file" id="upload-asset-input" accept="image/*,.avif" multiple hidden>
+                        </label>
+                        <div id="assets-grid" class="assets-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Image Preview Modal -->
+    <div id="image-preview-modal" class="image-modal hidden">
+        <button class="modal-close">&times;</button>
+        <img id="modal-preview-img" src="" alt="Preview">
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script type="module" src="/static/js/app.js?v=2"></script>
+</body>
+</html>
